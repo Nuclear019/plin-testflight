@@ -159,6 +159,14 @@ jobs:
                 s['PROVISIONING_PROFILE_SPECIFIER'] = ''
                 s['PROVISIONING_PROFILE'] = ''
               end
+              # Unity pon as rutas sen $(inherited): os frameworks dos pods
+              # (GoogleMobileAds) quedan fóra e o enlazado falla.
+              %w[FRAMEWORK_SEARCH_PATHS LIBRARY_SEARCH_PATHS HEADER_SEARCH_PATHS OTHER_LDFLAGS].each do |k|
+                v = s[k]
+                next if v.nil?
+                v = v.split(' ') if v.is_a?(String)
+                s[k] = ['$(inherited)'] + v unless v.include?('$(inherited)')
+              end
             end
           end
           p.save
